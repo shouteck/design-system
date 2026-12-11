@@ -1,3 +1,4 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   Businessfield,
   Type,
@@ -9,23 +10,23 @@ import path from 'path';
 import { fetch, Response } from 'undici';
 import { fetchFile } from './../fetchFile';
 
-jest.mock('undici', () => {
-  const undici = jest.requireActual('undici');
-  return { ...undici, fetch: jest.fn() };
+vi.mock('undici', async importOriginal => {
+  const undici = await importOriginal<typeof import('undici')>();
+  return { ...undici, fetch: vi.fn() };
 });
 
 describe('fetchFile', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('should download an svg icon', async () => {
     const outputPath = './icons';
-    const writeFile = jest.spyOn(fs, 'writeFileSync').mockImplementation();
+    const writeFile = vi.spyOn(fs, 'writeFileSync').mockImplementation(() => {});
 
-    jest
-      .mocked(fetch)
-      .mockResolvedValueOnce(new Response('<svg><path d="M16 8.4l-12.533 12.4z"></path></svg>'));
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response('<svg><path d="M16 8.4l-12.533 12.4z"></path></svg>'),
+    );
 
     const svg = await fetchFile(
       {
