@@ -1,22 +1,23 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setup } from './../setup';
 import fs from 'fs';
 import path from 'path';
 
-jest.mock('fs');
+vi.mock('fs');
 
 describe('build/setup', () => {
   const mockIconOutputDir = '/test/output/icons';
   const mockReportOutputDir = '/test/output/reports';
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should remove existing icon output directory if it exists', () => {
-    jest.spyOn(fs, 'existsSync').mockReturnValue(true);
-    jest.spyOn(fs, 'rmSync').mockImplementation();
-    jest.spyOn(fs, 'mkdirSync').mockImplementation();
-    jest.spyOn(fs, 'unlinkSync').mockImplementation();
+    vi.mocked(fs.existsSync).mockReturnValue(true);
+    vi.mocked(fs.rmSync).mockImplementation(() => {});
+    vi.mocked(fs.mkdirSync).mockImplementation(() => {});
+    vi.mocked(fs.unlinkSync).mockImplementation(() => {});
 
     setup(mockIconOutputDir, mockReportOutputDir);
 
@@ -28,12 +29,12 @@ describe('build/setup', () => {
     const reportPath = path.join(mockReportOutputDir, 'report.json');
     const minReportPath = path.join(mockReportOutputDir, 'report.min.json');
 
-    jest.spyOn(fs, 'existsSync').mockImplementation(p => {
+    vi.mocked(fs.existsSync).mockImplementation(p => {
       return p === reportPath || p === minReportPath;
     });
-    jest.spyOn(fs, 'unlinkSync').mockImplementation();
-    jest.spyOn(fs, 'mkdirSync').mockImplementation();
-    jest.spyOn(fs, 'rmSync').mockImplementation();
+    vi.mocked(fs.unlinkSync).mockImplementation(() => {});
+    vi.mocked(fs.mkdirSync).mockImplementation(() => {});
+    vi.mocked(fs.rmSync).mockImplementation(() => {});
 
     setup(mockIconOutputDir, mockReportOutputDir);
 
@@ -42,8 +43,8 @@ describe('build/setup', () => {
   });
 
   it('should create icon output directory if it does not exist', () => {
-    jest.spyOn(fs, 'existsSync').mockReturnValue(false);
-    jest.spyOn(fs, 'mkdirSync').mockImplementation();
+    vi.mocked(fs.existsSync).mockReturnValue(false);
+    vi.mocked(fs.mkdirSync).mockImplementation(() => {});
 
     setup(mockIconOutputDir, mockReportOutputDir);
 
@@ -51,10 +52,10 @@ describe('build/setup', () => {
   });
 
   it('should handle case when no existing files or directories exist', () => {
-    jest.spyOn(fs, 'existsSync').mockReturnValue(false);
-    jest.spyOn(fs, 'mkdirSync').mockImplementation();
-    jest.spyOn(fs, 'rmSync').mockImplementation();
-    jest.spyOn(fs, 'unlinkSync').mockImplementation();
+    vi.mocked(fs.existsSync).mockReturnValue(false);
+    vi.mocked(fs.mkdirSync).mockImplementation(() => {});
+    vi.mocked(fs.rmSync).mockImplementation(() => {});
+    vi.mocked(fs.unlinkSync).mockImplementation(() => {});
 
     setup(mockIconOutputDir, mockReportOutputDir);
 

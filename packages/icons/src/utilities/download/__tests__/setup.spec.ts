@@ -1,32 +1,35 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setup } from './../setup';
 import fs from 'fs';
 import iconSets from '../../../iconsets.config';
 
-jest.mock('fs');
-jest.mock('../../../iconsets.config', () => [
-  {
-    name: 'post',
-    apiUrl: 'https://test.com/post',
-    downloadDirectory: '/test/download/post',
-    expectedSourcesPerIcon: 1,
-  },
-  {
-    name: 'ui',
-    apiUrl: 'https://test.com/ui',
-    downloadDirectory: '/test/download/ui',
-    expectedSourcesPerIcon: 6,
-  },
-]);
+vi.mock('fs');
+vi.mock('../../../iconsets.config', () => ({
+  default: [
+    {
+      name: 'post',
+      apiUrl: 'https://test.com/post',
+      downloadDirectory: '/test/download/post',
+      expectedSourcesPerIcon: 1,
+    },
+    {
+      name: 'ui',
+      apiUrl: 'https://test.com/ui',
+      downloadDirectory: '/test/download/ui',
+      expectedSourcesPerIcon: 6,
+    },
+  ],
+}));
 
 describe('download/setup', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should remove existing download directories for all iconsets', () => {
-    jest.spyOn(fs, 'existsSync').mockReturnValue(true);
-    jest.spyOn(fs, 'rmSync').mockImplementation(() => {});
-    jest.spyOn(fs, 'mkdirSync').mockImplementation(() => undefined);
+    vi.mocked(fs.existsSync).mockReturnValue(true);
+    vi.mocked(fs.rmSync).mockImplementation(() => {});
+    vi.mocked(fs.mkdirSync).mockImplementation(() => undefined);
 
     setup();
 
@@ -37,8 +40,8 @@ describe('download/setup', () => {
   });
 
   it('should create download directories for all iconsets', () => {
-    jest.spyOn(fs, 'existsSync').mockReturnValue(false);
-    jest.spyOn(fs, 'mkdirSync').mockImplementation(() => undefined);
+    vi.mocked(fs.existsSync).mockReturnValue(false);
+    vi.mocked(fs.mkdirSync).mockImplementation(() => undefined);
 
     setup();
 
@@ -48,9 +51,9 @@ describe('download/setup', () => {
   });
 
   it('should handle case when directories do not exist', () => {
-    jest.spyOn(fs, 'existsSync').mockReturnValue(false);
-    jest.spyOn(fs, 'rmSync').mockImplementation(() => {});
-    jest.spyOn(fs, 'mkdirSync').mockImplementation(() => undefined);
+    vi.mocked(fs.existsSync).mockReturnValue(false);
+    vi.mocked(fs.rmSync).mockImplementation(() => {});
+    vi.mocked(fs.mkdirSync).mockImplementation(() => undefined);
 
     setup();
 
@@ -62,12 +65,12 @@ describe('download/setup', () => {
 
   it('should handle multiple iconsets', () => {
     let callCount = 0;
-    jest.spyOn(fs, 'existsSync').mockImplementation(() => {
+    vi.mocked(fs.existsSync).mockImplementation(() => {
       callCount++;
       return callCount % 2 === 1;
     });
-    jest.spyOn(fs, 'rmSync').mockImplementation(() => {});
-    jest.spyOn(fs, 'mkdirSync').mockImplementation(() => undefined);
+    vi.mocked(fs.rmSync).mockImplementation(() => {});
+    vi.mocked(fs.mkdirSync).mockImplementation(() => undefined);
 
     setup();
 
@@ -79,14 +82,14 @@ describe('download/setup', () => {
     const calls: string[] = [];
     let existsCallCount = 0;
 
-    jest.spyOn(fs, 'existsSync').mockImplementation(() => {
+    vi.mocked(fs.existsSync).mockImplementation(() => {
       existsCallCount++;
       return existsCallCount % 2 === 1; // odd -> exists (rm), even -> not exists (mkdir)
     });
-    jest.spyOn(fs, 'rmSync').mockImplementation(p => {
+    vi.mocked(fs.rmSync).mockImplementation(p => {
       calls.push(`rm:${p.toString()}`);
     });
-    jest.spyOn(fs, 'mkdirSync').mockImplementation(p => {
+    vi.mocked(fs.mkdirSync).mockImplementation(p => {
       calls.push(`mkdir:${p.toString()}`);
       return undefined;
     });

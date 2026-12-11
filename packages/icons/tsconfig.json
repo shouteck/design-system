@@ -6,7 +6,7 @@
   },
   "compilerOptions": {
     "rootDir": ".",
-    "types": ["node", "jest"],
+    "types": ["node"],
     "isolatedModules": true
   },
   "include": ["src", "tests"],
