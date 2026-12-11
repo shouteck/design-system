@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { getText } from './get-text';
 import { AccessibleTextConfig, LinkConfig } from '@/models/shared.model';
 

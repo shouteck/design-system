@@ -1,4 +1,5 @@
-import * as testConfigRaw from '@/assets/config/test-configuration.json';
+import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import testConfigRaw from '@/assets/config/test-configuration.json';
 import { LocalizedConfig } from '@/models/general.model';
 import {
   fetchConfig,
@@ -10,19 +11,19 @@ import {
 const testConfig: LocalizedConfig = testConfigRaw;
 
 describe('config.service.ts', () => {
-  global.fetch = jest.fn();
+  global.fetch = vi.fn();
 
   beforeEach(() => {
-    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-    (fetch as jest.Mock).mockReset();
-    (fetch as jest.Mock).mockResolvedValue({
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    (fetch as Mock).mockReset();
+    (fetch as Mock).mockResolvedValue({
       ok: true,
       json: () => Promise.resolve(testConfig),
     });
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('isValidProjectId', () => {
@@ -91,7 +92,7 @@ describe('config.service.ts', () => {
     });
 
     it('should fall back to www.post.ch when site.post.ch is unreachable', async () => {
-      (fetch as jest.Mock)
+      (fetch as Mock)
         .mockRejectedValueOnce(new Error('Network error'))
         .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(testConfig) });
 
@@ -109,7 +110,7 @@ describe('config.service.ts', () => {
     });
 
     it('should throw when all hosts fail', async () => {
-      (fetch as jest.Mock).mockRejectedValue(new Error('Network error'));
+      (fetch as Mock).mockRejectedValue(new Error('Network error'));
 
       await expect(fetchConfig('topos', 'prod', 'de')).rejects.toThrow(
         'Internet Header: fetching config failed. Network error',
@@ -118,7 +119,7 @@ describe('config.service.ts', () => {
     });
 
     it('should fall back when the first host responds with a non-ok status', async () => {
-      (fetch as jest.Mock)
+      (fetch as Mock)
         .mockResolvedValueOnce({ ok: false, status: 404 })
         .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(testConfig) });
 
@@ -132,7 +133,7 @@ describe('config.service.ts', () => {
     });
 
     it('should report the last error when every host responds with a non-ok status', async () => {
-      (fetch as jest.Mock).mockResolvedValue({ ok: false, status: 500 });
+      (fetch as Mock).mockResolvedValue({ ok: false, status: 500 });
 
       await expect(fetchConfig('topos', 'prod', 'de')).rejects.toThrow(
         'Internet Header: fetching config failed. Request failed with status 500',
@@ -140,7 +141,7 @@ describe('config.service.ts', () => {
     });
 
     it('should not retry on int, which has a single host', async () => {
-      (fetch as jest.Mock).mockRejectedValue(new Error('Network error'));
+      (fetch as Mock).mockRejectedValue(new Error('Network error'));
 
       await expect(fetchConfig('topos', 'int01', 'de')).rejects.toThrow(
         'Internet Header: fetching config failed. Network error',
