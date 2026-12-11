@@ -1,13 +1,14 @@
+import { type Mock, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Environment } from '@/models/general.model';
 import { KLP_BASE_URLS, KLP_SESSION_ENDPOINT, getSessionUrl } from '@/config/klp-urls';
 
 describe('KLP Session URL Configuration', () => {
   // Mock fetch globally
-  global.fetch = jest.fn();
+  global.fetch = vi.fn();
 
   beforeEach(() => {
-    (fetch as jest.Mock).mockClear();
-    (fetch as jest.Mock).mockResolvedValue({
+    (fetch as Mock).mockClear();
+    (fetch as Mock).mockResolvedValue({
       ok: true,
       json: () => Promise.resolve({ data: { name: 'Test User', email: 'test@example.com' } }),
     });
@@ -93,7 +94,7 @@ describe('KLP Session URL Configuration', () => {
 
     fetchCallTestCases.forEach(([environment, expectedUrl]) => {
       it(`should call fetch with ${environment} URL when environment is ${environment}`, async () => {
-        const mockFetch = jest.fn().mockResolvedValue({
+        const mockFetch = vi.fn().mockResolvedValue({
           ok: true,
           json: async () => ({ data: {} }),
         });

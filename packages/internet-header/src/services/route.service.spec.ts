@@ -1,4 +1,5 @@
-import * as testConfig from '@/assets/config/test-configuration.json';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import testConfig from '@/assets/config/test-configuration.json';
 import { state } from '@/data/store';
 import { MainNavigationConfig } from '@/models/header.model';
 import { IconLinkConfig } from '@/models/shared.model';

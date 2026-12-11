@@ -35,8 +35,8 @@
     "build": "pnpm clean && stencil build --docs-readme",
     "typecheck": "tsc --noEmit",
     "clean": "rimraf www dist loader",
-    "unit": "jest",
-    "unit:watch": "jest --watch",
+    "unit": "vitest run",
+    "unit:watch": "vitest",
     "e2e": "cypress run",
     "e2e:watch": "cypress open",
     "e2e:ci": "xvfb-run -a cypress run",
@@ -44,7 +44,8 @@
     "lint:fix": "eslint --fix",
     "format": "prettier . --write --ignore-path .gitignore --ignore-path ../../.gitignore --ignore-path .prettierignore",
     "format:check": "prettier . --check --ignore-path .gitignore --ignore-path ../../.gitignore --ignore-path .prettierignore",
-    "generate": "stencil generate"
+    "generate": "stencil generate",
+    "test": "vitest run"
   },
   "dependencies": {
     "@swisspost/design-system-components": "workspace:10.11.0",
@@ -61,20 +62,18 @@
     "@swisspost/design-system-prettier-config": "workspace:10.11.0",
     "@swisspost/design-system-tokens": "workspace:10.11.0",
     "@swisspost/design-system-tsconfig": "workspace:10.11.0",
-    "@types/jest": "catalog:jest",
     "@types/node": "catalog:node",
     "cypress": "catalog:cypress",
     "cypress-each": "catalog:cypress",
     "cypress-storybook": "catalog:cypress",
     "eslint": "catalog:",
-    "jest": "catalog:jest",
-    "jest-environment-jsdom": "29.7.0",
+    "jsdom": "26.1.0",
     "prettier": "catalog:",
     "rimraf": "6.1.4",
     "rollup-plugin-scss": "4.0.1",
     "sass": "1.104.0",
-    "ts-jest": "catalog:jest",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "4.1.12"
   },
   "prettier": "@swisspost/design-system-prettier-config",
   "keywords": [
